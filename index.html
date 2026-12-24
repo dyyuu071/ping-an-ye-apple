@@ -1415,6 +1415,86 @@
       .flip-back span { filter:drop-shadow(0 0 10px rgba(255,205,90,.5)); }
       @media (max-width:560px) { .moon-sky { top:158px; right:14px; width:34px; height:34px; opacity:.6; } }
       @media (prefers-reduced-motion: reduce) { .grain { animation:none !important; } }
+
+      /* ===== music player · 《小白》郑润泽 / 罗言 ===== */
+      .music-player {
+        position:fixed; left:14px; top:54px; z-index:20;
+        display:flex; align-items:center; gap:11px;
+        padding:7px 16px 7px 7px; border-radius:999px; cursor:pointer;
+        font-family:inherit; text-align:left; color:var(--ink);
+        background:rgba(8,10,14,.62);
+        border:1px solid rgba(217,169,74,.38);
+        box-shadow:0 16px 36px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,246,223,.12), 0 0 24px rgba(255,190,80,.10);
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        transition:transform .18s ease, border-color .25s ease, background .25s ease;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .music-player:active { transform:scale(.96); }
+      .music-player:focus-visible { outline:3px dashed var(--gold); outline-offset:3px; }
+      .music-disc-wrap { position:relative; flex:0 0 auto; width:44px; height:44px; }
+      .music-disc {
+        position:absolute; inset:0; border-radius:50%; display:grid; place-items:center;
+        background:
+          radial-gradient(circle, transparent 0 30%, rgba(255,246,223,.06) 31% 32%, transparent 33%),
+          repeating-radial-gradient(circle, #14161c 0 2px, #1d2029 2px 3.5px);
+        border:1px solid rgba(255,240,205,.22);
+        box-shadow:0 8px 18px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.7), inset 0 6px 10px rgba(255,255,255,.08);
+        animation:discSpin 7s linear infinite; animation-play-state:paused;
+      }
+      .music-player.playing .music-disc { animation-play-state:running; }
+      @keyframes discSpin { to { transform:rotate(360deg); } }
+      .music-disc-label {
+        width:19px; height:19px; border-radius:50%; display:grid; place-items:center;
+        font-family:"Ma Shan Zheng",serif; font-size:11px; line-height:1; color:#4a2f08;
+        background:radial-gradient(circle at 38% 32%, #fff3d6, #e8c87a 58%, #b57f22);
+        box-shadow:inset 0 0 0 1px rgba(120,78,20,.5);
+      }
+      .music-badge {
+        position:absolute; right:-3px; bottom:-3px; width:19px; height:19px; border-radius:50%;
+        display:grid; place-items:center; color:#4a2f08;
+        background:linear-gradient(180deg,#f7e3ac,#d9a94a);
+        border:1px solid rgba(255,246,223,.75);
+        box-shadow:0 4px 10px rgba(0,0,0,.5);
+      }
+      .music-badge svg { width:9px; height:9px; display:block; }
+      .music-badge .icon-pause { display:none; }
+      .music-player.playing .music-badge .icon-play { display:none; }
+      .music-player.playing .music-badge .icon-pause { display:block; }
+      .music-meta {
+        display:block; max-width:158px; overflow:hidden; white-space:nowrap;
+        transition:max-width .55s cubic-bezier(.22,.9,.3,1), opacity .45s ease;
+      }
+      .music-title { display:block; font-size:13.5px; font-weight:700; letter-spacing:.04em; color:#fbf3de; line-height:1.35; }
+      .music-title span { margin-left:6px; font-size:11px; font-weight:400; color:var(--muted); letter-spacing:.06em; }
+      .music-status { display:block; margin-top:1px; font-size:11px; letter-spacing:.1em; color:rgba(247,227,172,.85); line-height:1.4; }
+      .music-progress { display:block; margin-top:5px; width:132px; height:2px; border-radius:2px; background:rgba(255,240,205,.14); overflow:hidden; }
+      .music-progress i { display:block; height:100%; width:0%; border-radius:2px; background:linear-gradient(90deg,#d9a94a,#f7e3ac); }
+      /* hint toast, phones only: the disc alone can't say "tap anywhere" */
+      .music-toast {
+        position:fixed; left:50%; z-index:20; pointer-events:none; white-space:nowrap;
+        top:56px;
+        transform:translate(-50%, -10px); opacity:0; visibility:hidden;
+        padding:9px 20px; border-radius:999px;
+        font-size:13px; letter-spacing:.12em; color:var(--gold-soft);
+        background:rgba(8,10,14,.72); border:1px solid rgba(217,169,74,.45);
+        box-shadow:0 14px 32px rgba(0,0,0,.55), 0 0 22px rgba(255,190,80,.14);
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        transition:opacity .5s ease, transform .5s cubic-bezier(.22,.9,.3,1), visibility .5s ease;
+      }
+      .music-toast.show { opacity:1; visibility:visible; transform:translate(-50%, 0); }
+      @media (min-width:641px) { .music-toast { display:none; } }
+      /* on phones the player is just the disc, so it never covers the date or title */
+      @media (max-width:640px) {
+        .music-player { left:auto; right:12px; top:52px; padding-right:7px; gap:0; }
+        .music-meta { max-width:0; width:0; opacity:0; visibility:hidden; }
+        /* keep the wide cover date clear of the disc, without pushing the hint off-screen */
+        .cover-date { margin-top:62px; }
+        .tree-wrap { width:min(246px,58vw,19.5vh); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .music-disc { animation:none !important; }
+        .music-meta { transition:none; }
+      }
     </style>
   </head>
   <body>
@@ -2029,6 +2109,23 @@
       <div class="dots" id="dots" role="tablist" aria-label="进度"></div>
       <button class="pager-btn pager-next" id="nextBtn" type="button">下一页 ›</button>
     </nav>
+
+    <button class="music-player" id="musicPlayer" type="button" aria-pressed="false" aria-label="播放郑润泽的《小白》" title="《小白》· 郑润泽 / 罗言">
+      <span class="music-disc-wrap" aria-hidden="true">
+        <span class="music-disc"><span class="music-disc-label">白</span></span>
+        <span class="music-badge">
+          <svg class="icon-play" viewBox="0 0 10 10"><path d="M2.5 1.2 L8.6 5 L2.5 8.8 Z" fill="currentColor"/></svg>
+          <svg class="icon-pause" viewBox="0 0 10 10"><path d="M2.2 1.4 h2.1 v7.2 H2.2 Z M5.7 1.4 h2.1 v7.2 H5.7 Z" fill="currentColor"/></svg>
+        </span>
+      </span>
+      <span class="music-meta">
+        <span class="music-title">《小白》<span>郑润泽 / 罗言</span></span>
+        <span class="music-status" id="musicStatus">歌声马上就来…</span>
+        <span class="music-progress" aria-hidden="true"><i id="musicProgress"></i></span>
+      </span>
+    </button>
+    <div class="music-toast" id="musicToast" role="status">♪ 点任意处，《小白》就响啦</div>
+    <audio id="bgm" src="https://music.163.com/song/media/outer/url?id=2659260745.mp3" autoplay loop preload="auto"></audio>
 
     <script>
       (function () {
@@ -3598,6 +3695,113 @@
           navLock = false;
           renderPager();
         });
+      })();
+    </script>
+    <script>
+      /* ===== music player · 《小白》: autoplay on entry, first tap anywhere if the browser holds it back ===== */
+      (function () {
+        "use strict";
+        var audio = document.getElementById("bgm");
+        var player = document.getElementById("musicPlayer");
+        var status = document.getElementById("musicStatus");
+        var progress = document.getElementById("musicProgress");
+        var toast = document.getElementById("musicToast");
+        if (!audio || !player) return;
+
+        var userPaused = false;
+        var started = false;
+        var fadeTimer = null;
+        var TARGET_VOLUME = 0.85;
+        audio.volume = 0;
+
+        function setStatus(text) { if (status) status.textContent = text; }
+        function showToast(on, text) {
+          if (!toast) return;
+          if (text) toast.textContent = text;
+          toast.classList.toggle("show", !!on);
+        }
+
+        function fadeIn() {
+          if (fadeTimer) return;
+          fadeTimer = setInterval(function () {
+            if (audio.paused || audio.volume >= TARGET_VOLUME - 0.02) {
+              audio.volume = audio.paused ? audio.volume : TARGET_VOLUME;
+              clearInterval(fadeTimer); fadeTimer = null;
+              return;
+            }
+            audio.volume = Math.min(TARGET_VOLUME, audio.volume + 0.035);
+          }, 90);
+        }
+
+        function tryPlay() {
+          if (userPaused || !audio.paused) return;
+          var p = audio.play();
+          if (p && p.catch) {
+            p.catch(function () {
+              if (!userPaused && audio.paused) { setStatus("点任意处，歌就响啦"); showToast(true); }
+            });
+          }
+        }
+
+        audio.addEventListener("playing", function () {
+          player.classList.add("playing");
+          player.setAttribute("aria-pressed", "true");
+          player.setAttribute("aria-label", "暂停《小白》");
+          setStatus("正在播放 · 单曲循环");
+          showToast(false);
+          fadeIn();
+          if (!started) {
+            started = true;
+            /* let her read the song name first, then fold the label away on phones */
+            setTimeout(function () {
+              if (window.matchMedia("(max-width: 640px)").matches) player.classList.add("compact");
+            }, 5200);
+          }
+        });
+        audio.addEventListener("pause", function () {
+          player.classList.remove("playing");
+          player.setAttribute("aria-pressed", "false");
+          player.setAttribute("aria-label", "播放郑润泽的《小白》");
+          setStatus(userPaused ? "已暂停，点我继续" : "点任意处，歌就响啦");
+          showToast(!userPaused);
+        });
+        audio.addEventListener("timeupdate", function () {
+          if (progress && audio.duration > 0) {
+            progress.style.width = (audio.currentTime / audio.duration * 100).toFixed(2) + "%";
+          }
+        });
+        audio.addEventListener("error", function () {
+          if (audio.paused) { setStatus("歌没加载出来，点我重试"); showToast(true, "♪ 歌没加载出来，点唱片重试"); }
+        }, true);
+
+        player.addEventListener("click", function () {
+          if (audio.paused) {
+            userPaused = false;
+            if (audio.error) audio.load();
+            tryPlay();
+          } else {
+            userPaused = true;
+            audio.pause();
+          }
+        });
+
+        /* browsers block unmuted autoplay: the first touch anywhere starts the song */
+        function firstGesture(e) {
+          if (e.target && e.target.closest && e.target.closest("#musicPlayer")) return;
+          tryPlay();
+        }
+        document.addEventListener("pointerdown", firstGesture, true);
+        document.addEventListener("touchstart", firstGesture, { capture: true, passive: true });
+        document.addEventListener("keydown", firstGesture, true);
+
+        /* WeChat's webview allows autoplay once its bridge is ready */
+        document.addEventListener("WeixinJSBridgeReady", tryPlay, false);
+        if (window.WeixinJSBridge) tryPlay();
+
+        tryPlay();
+        setTimeout(function () {
+          if (audio.paused && !userPaused) { setStatus("点任意处，歌就响啦"); showToast(true); }
+        }, 1600);
       })();
     </script>
   </body>
