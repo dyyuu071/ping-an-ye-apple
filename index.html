@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
+    <!-- 网易云外链会 302 到 http 的 CDN，强制升级 https，避免 https 页面里被浏览器当混合内容拦掉 -->
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
     <link rel="icon" href="data:," />
     <title>给雯雯宝宝的平安夜苹果</title>
     <style>
@@ -1495,6 +1497,81 @@
         .music-disc { animation:none !important; }
         .music-meta { transition:none; }
       }
+
+      /* ===== entry gate: browsers won't let a page sing before the first tap,
+             so the first tap IS the opening — one clear button, song starts on it ===== */
+      .entry-gate {
+        position:fixed; inset:0; z-index:60;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
+        text-align:center; padding:32px 24px calc(32px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background:
+          radial-gradient(620px 420px at 50% 30%, rgba(217,169,74,.16), transparent 64%),
+          linear-gradient(180deg, rgba(6,18,13,.88), rgba(4,12,8,.94));
+        backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+        transition:opacity .8s ease, visibility .8s ease;
+      }
+      .entry-gate.open { opacity:0; visibility:hidden; pointer-events:none; }
+      .entry-gate.open .gate-inner { transform:translateY(-14px) scale(.98); }
+      .gate-inner {
+        display:flex; flex-direction:column; align-items:center; max-width:440px;
+        transition:transform .8s cubic-bezier(.22,.9,.3,1);
+      }
+      .gate-disc {
+        position:relative; width:104px; height:104px; border-radius:50%;
+        display:grid; place-items:center; margin-bottom:26px;
+        background:
+          radial-gradient(circle, transparent 0 30%, rgba(255,246,223,.07) 31% 32%, transparent 33%),
+          repeating-radial-gradient(circle, #14161c 0 2.5px, #20232e 2.5px 4.5px);
+        border:1px solid rgba(255,240,205,.28);
+        box-shadow:0 22px 44px rgba(0,0,0,.65), 0 0 44px rgba(255,190,80,.18), inset 0 8px 14px rgba(255,255,255,.09);
+        animation:gateDiscPulse 2.6s ease-in-out infinite;
+      }
+      .gate-disc::after {
+        content:""; position:absolute; inset:-13px; border-radius:50%;
+        border:1.5px solid rgba(217,169,74,.45);
+        animation:gateRing 2.6s ease-out infinite;
+      }
+      @keyframes gateDiscPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.045); } }
+      @keyframes gateRing {
+        0% { opacity:.85; transform:scale(.94); }
+        70% { opacity:0; transform:scale(1.16); }
+        100% { opacity:0; transform:scale(1.16); }
+      }
+      .gate-disc-label {
+        width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
+        font-family:"Ma Shan Zheng",serif; font-size:23px; line-height:1; color:#4a2f08;
+        background:radial-gradient(circle at 38% 32%, #fff3d6, #e8c87a 58%, #b57f22);
+        box-shadow:inset 0 0 0 1px rgba(120,78,20,.5);
+      }
+      .gate-date { margin:0; font-size:12.5px; letter-spacing:.5em; text-indent:.5em; color:var(--gold); font-weight:600; }
+      .gate-title {
+        margin:14px 0 0; font-family:"Ma Shan Zheng",serif; font-weight:400;
+        font-size:clamp(38px,10.5vw,56px); line-height:1.3; color:var(--cream);
+        text-shadow:0 2px 30px rgba(217,169,74,.3);
+      }
+      .gate-title .name { color:var(--gold-soft); }
+      .gate-sub { margin:14px auto 0; font-size:15.5px; line-height:1.95; color:var(--muted); }
+      .gate-sub b { color:var(--gold-soft); font-weight:700; }
+      .gate-btn {
+        margin-top:30px; min-height:62px; padding:16px 44px; font-size:19px;
+        animation:gateBtnGlow 2.6s ease-in-out infinite;
+      }
+      @keyframes gateBtnGlow {
+        0%,100% { box-shadow:0 14px 32px rgba(156,27,32,.4), 0 0 0 0 rgba(255,205,90,.45), inset 0 1px 0 rgba(255,255,255,.38); }
+        50% { box-shadow:0 16px 38px rgba(156,27,32,.5), 0 0 0 14px rgba(255,205,90,0), inset 0 1px 0 rgba(255,255,255,.38); }
+      }
+      .gate-note { margin:16px 0 0; min-height:22px; font-size:13.5px; letter-spacing:.08em; color:rgba(247,227,172,.9); }
+      .gate-skip {
+        margin-top:6px; padding:10px 18px; border:0; background:none; cursor:pointer;
+        font-family:inherit; font-size:13.5px; letter-spacing:.1em; color:var(--faint);
+        text-decoration:underline; text-underline-offset:4px;
+      }
+      .gate-skip[hidden] { display:none; }
+      .gate-skip:focus-visible { outline:3px dashed var(--gold); outline-offset:3px; border-radius:8px; }
+      @media (prefers-reduced-motion: reduce) {
+        .gate-disc, .gate-disc::after, .gate-btn { animation:none !important; }
+        .entry-gate, .gate-inner { transition-duration:.15s; }
+      }
     </style>
   </head>
   <body>
@@ -2120,11 +2197,25 @@
       </span>
       <span class="music-meta">
         <span class="music-title">《小白》<span>郑润泽 / 罗言</span></span>
-        <span class="music-status" id="musicStatus">歌声马上就来…</span>
+        <span class="music-status" id="musicStatus">点开平安夜，歌就响啦</span>
         <span class="music-progress" aria-hidden="true"><i id="musicProgress"></i></span>
       </span>
     </button>
     <div class="music-toast" id="musicToast" role="status">♪ 点任意处，《小白》就响啦</div>
+
+    <!-- 入口：浏览器不许网页一打开就出声，所以把「点开」做成第一步，点下去歌立刻响 -->
+    <div class="entry-gate" id="entryGate" role="dialog" aria-modal="true" aria-label="点开平安夜">
+      <div class="gate-inner">
+        <div class="gate-disc" aria-hidden="true"><span class="gate-disc-label">白</span></div>
+        <p class="gate-date">十 二 月 二 十 四 日 · 平 安 夜</p>
+        <h1 class="gate-title">给<span class="name">雯雯宝宝</span></h1>
+        <p class="gate-sub">平安夜快乐。有一首歌想放给你听，<br />点开下面，<b>《小白》</b>就会响起来。</p>
+        <button class="btn btn-primary gate-btn" id="gateBtn" type="button">♪ 点开，听《小白》</button>
+        <p class="gate-note" id="gateNote" role="status">郑润泽 / 罗言 · 点开后歌声马上就来</p>
+        <button class="gate-skip" id="gateSkip" type="button" hidden>歌还没响？先点这里进去看看</button>
+      </div>
+    </div>
+
     <audio id="bgm" src="https://music.163.com/song/media/outer/url?id=2659260745.mp3" autoplay loop preload="auto"></audio>
 
     <script>
@@ -3698,7 +3789,10 @@
       })();
     </script>
     <script>
-      /* ===== music player · 《小白》: autoplay on entry, first tap anywhere if the browser holds it back ===== */
+      /* ===== music player · 《小白》郑润泽 / 罗言 =====
+         浏览器（Safari / Chrome / 微信外）不许网页一打开就出声，自动播放必被拦。
+         所以入口做成一个明确的「点开」封面：那一下点击就是用户手势，
+         在点击处理里同步调用 play()，歌立刻响；微信里若自动播放成功，封面自动退场。 */
       (function () {
         "use strict";
         var audio = document.getElementById("bgm");
@@ -3706,41 +3800,70 @@
         var status = document.getElementById("musicStatus");
         var progress = document.getElementById("musicProgress");
         var toast = document.getElementById("musicToast");
+        var gate = document.getElementById("entryGate");
+        var gateBtn = document.getElementById("gateBtn");
+        var gateNote = document.getElementById("gateNote");
+        var gateSkip = document.getElementById("gateSkip");
         if (!audio || !player) return;
 
+        var SRC = "https://music.163.com/song/media/outer/url?id=2659260745.mp3";
         var userPaused = false;
         var started = false;
+        var gateOpened = !gate;
+        var gateClicked = false;
+        var retried = false;
         var fadeTimer = null;
+        var gateTimer = null;
         var TARGET_VOLUME = 0.85;
         audio.volume = 0;
 
         function setStatus(text) { if (status) status.textContent = text; }
         function showToast(on, text) {
-          if (!toast) return;
+          if (!toast || !gateOpened) return;
           if (text) toast.textContent = text;
           toast.classList.toggle("show", !!on);
+        }
+        function openGate() {
+          if (gateOpened) return;
+          gateOpened = true;
+          if (gateTimer) { clearTimeout(gateTimer); gateTimer = null; }
+          if (gate) {
+            gate.classList.add("open");
+            gate.setAttribute("aria-hidden", "true");
+            setTimeout(function () { if (gate.parentNode) gate.parentNode.removeChild(gate); }, 900);
+          }
         }
 
         function fadeIn() {
           if (fadeTimer) return;
           fadeTimer = setInterval(function () {
             if (audio.paused || audio.volume >= TARGET_VOLUME - 0.02) {
-              audio.volume = audio.paused ? audio.volume : TARGET_VOLUME;
+              if (!audio.paused) audio.volume = TARGET_VOLUME;
               clearInterval(fadeTimer); fadeTimer = null;
               return;
             }
-            audio.volume = Math.min(TARGET_VOLUME, audio.volume + 0.035);
-          }, 90);
+            audio.volume = Math.min(TARGET_VOLUME, audio.volume + 0.09);
+          }, 80);
         }
 
+        /* 返回 play() 的 Promise（或 null），调用方能知道成没成 */
         function tryPlay() {
-          if (userPaused || !audio.paused) return;
-          var p = audio.play();
+          if (userPaused) return null;
+          if (!audio.paused) { openGate(); return null; }
+          var p = null;
+          try { p = audio.play(); } catch (e) { p = null; }
           if (p && p.catch) {
             p.catch(function () {
-              if (!userPaused && audio.paused) { setStatus("点任意处，歌就响啦"); showToast(true); }
+              if (userPaused || !audio.paused) return;
+              if (!gateOpened) {
+                if (gateNote) gateNote.textContent = "歌还没响起来，再点一次试试";
+                if (gateBtn) gateBtn.textContent = "♪ 再点一次，听《小白》";
+              } else {
+                setStatus("点任意处，歌就响啦"); showToast(true);
+              }
             });
           }
+          return p;
         }
 
         audio.addEventListener("playing", function () {
@@ -3750,9 +3873,9 @@
           setStatus("正在播放 · 单曲循环");
           showToast(false);
           fadeIn();
+          openGate();
           if (!started) {
             started = true;
-            /* let her read the song name first, then fold the label away on phones */
             setTimeout(function () {
               if (window.matchMedia("(max-width: 640px)").matches) player.classList.add("compact");
             }, 5200);
@@ -3771,13 +3894,58 @@
           }
         });
         audio.addEventListener("error", function () {
-          if (audio.paused) { setStatus("歌没加载出来，点我重试"); showToast(true, "♪ 歌没加载出来，点唱片重试"); }
+          if (!audio.paused) return;
+          if (!retried) {
+            /* 外链偶尔抽风：换个时间戳重拉一次，她点过的话直接续上播放 */
+            retried = true;
+            audio.src = SRC + "&_r=" + Date.now();
+            audio.load();
+            if (gateClicked || gateOpened) tryPlay();
+            return;
+          }
+          if (!gateOpened) {
+            if (gateNote) gateNote.textContent = "歌没加载出来，点下面再试一次";
+            if (gateBtn) gateBtn.textContent = "♪ 再点一次，听《小白》";
+            if (gateSkip) gateSkip.hidden = false;
+          } else {
+            setStatus("歌没加载出来，点我重试");
+            showToast(true, "♪ 歌没加载出来，点唱片重试");
+          }
         }, true);
+
+        /* 入口按钮：在点击手势里同步 play()，这是浏览器唯一放行的方式 */
+        if (gateBtn) {
+          gateBtn.addEventListener("click", function () {
+            gateClicked = true;
+            userPaused = false;
+            audio.volume = Math.max(audio.volume, 0.4); /* 一点开就听得见，不等淡入 */
+            if (audio.error) { audio.src = SRC + "&_r=" + Date.now(); audio.load(); }
+            gateBtn.textContent = "♪ 正在打开…";
+            if (gateNote) gateNote.textContent = "歌声马上就来…";
+            tryPlay();
+            if (gateTimer) clearTimeout(gateTimer);
+            gateTimer = setTimeout(function () {
+              if (!gateOpened && audio.paused) {
+                if (gateNote) gateNote.textContent = "网有点慢，歌还在路上，再点一次试试";
+                gateBtn.textContent = "♪ 再点一次，听《小白》";
+                if (gateSkip) gateSkip.hidden = false;
+              }
+            }, 8000);
+          });
+        }
+        if (gateSkip) {
+          gateSkip.addEventListener("click", function () {
+            openGate();
+            setStatus("点任意处，歌就响啦");
+            showToast(true);
+          });
+        }
 
         player.addEventListener("click", function () {
           if (audio.paused) {
             userPaused = false;
-            if (audio.error) audio.load();
+            audio.volume = Math.max(audio.volume, 0.4);
+            if (audio.error) { audio.src = SRC + "&_r=" + Date.now(); audio.load(); }
             tryPlay();
           } else {
             userPaused = true;
@@ -3785,8 +3953,9 @@
           }
         });
 
-        /* browsers block unmuted autoplay: the first touch anywhere starts the song */
+        /* 进去之后若歌还没响（比如从「先看看」进的），任意一下点击就补上 */
         function firstGesture(e) {
+          if (!gateOpened) return;
           if (e.target && e.target.closest && e.target.closest("#musicPlayer")) return;
           tryPlay();
         }
@@ -3794,14 +3963,12 @@
         document.addEventListener("touchstart", firstGesture, { capture: true, passive: true });
         document.addEventListener("keydown", firstGesture, true);
 
-        /* WeChat's webview allows autoplay once its bridge is ready */
+        /* 微信里桥接就绪后允许自动播放，成功了封面自动退场 */
         document.addEventListener("WeixinJSBridgeReady", tryPlay, false);
         if (window.WeixinJSBridge) tryPlay();
 
+        /* 能自动播就自动播（微信 / 已有媒体参与度的浏览器），不能就等她点开 */
         tryPlay();
-        setTimeout(function () {
-          if (audio.paused && !userPaused) { setStatus("点任意处，歌就响啦"); showToast(true); }
-        }, 1600);
       })();
     </script>
   </body>
